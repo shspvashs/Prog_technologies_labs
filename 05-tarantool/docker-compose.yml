@@ -1,0 +1,18 @@
+services:
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+  cache:
+    image: tarantool/tarantool:2
+    command: ["tarantool", "/opt/tarantool/app.lua"]
+    volumes:
+      - ./app/app.lua:/opt/tarantool/app.lua:ro
+    environment:
+      SOURCE_URL: http://nginx
+      REFRESH_PERIOD: 300
+    ports:
+      - "8080:8080"
+    depends_on:
+      - nginx
